@@ -2363,220 +2363,92 @@ em{font-style:normal;color:var(--color-accent)}
 }
 
 
+
 /* =========================================
-   AERVNYX — CENTERED MENU ICON FIX
+   AERVNYX — PRECISE RESPONSIVE BURGER FIX
 ========================================= */
 
-.burger {
-  appearance: none;
-  -webkit-appearance: none;
-
-  position: relative !important;
-  display: grid !important;
-  place-items: center !important;
-
-  flex: 0 0 48px !important;
-  width: 48px !important;
-  height: 48px !important;
-  min-width: 48px !important;
-  min-height: 48px !important;
-
-  margin: 0 0 0 auto !important;
-  padding: 0 !important;
-
-  border: 1px solid rgba(236, 88, 0, .48) !important;
-  border-radius: 50% !important;
-
-  background: #010B13 !important;
-
-  box-shadow:
-    0 0 18px rgba(236, 88, 0, .09),
-    inset 0 0 12px rgba(236, 88, 0, .055) !important;
-
-  transform: none;
-  transition:
-    background .35s ease,
-    border-color .35s ease,
-    box-shadow .35s ease,
-    transform .25s ease !important;
-}
-
-/* Reset both icon strokes */
-.burger::before,
-.burger::after {
-  content: "" !important;
-
-  position: absolute !important;
-  left: 50% !important;
-  top: 50% !important;
-
-  width: 19px !important;
-  height: 1.8px !important;
-
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-
-  background: #FFFFFF !important;
-
-  transform-origin: center center !important;
-
-  transition:
-    top .4s cubic-bezier(.22,1,.36,1),
-    left .4s cubic-bezier(.22,1,.36,1),
-    transform .4s cubic-bezier(.22,1,.36,1),
-    opacity .25s ease,
-    background .3s ease,
-    box-shadow .3s ease !important;
-}
-
-/* Closed: three perfectly aligned horizontal strokes */
-.burger::before {
-  transform: translate(-50%, calc(-50% - 5px)) !important;
-  box-shadow: 0 10px 0 #FFFFFF !important;
-  opacity: 1 !important;
-}
-
-.burger::after {
-  transform: translate(-50%, -50%) !important;
-  opacity: 0 !important;
-  box-shadow: none !important;
-}
-
-/* Hover */
-.burger:hover {
-  border-color: #EC5800 !important;
-  background: #07111A !important;
-
-  box-shadow:
-    0 0 0 4px rgba(236, 88, 0, .055),
-    0 0 22px rgba(236, 88, 0, .18),
-    inset 0 0 12px rgba(236, 88, 0, .08) !important;
-
-  transform: scale(1.045) !important;
-}
-
-/* Open: two strokes meet at the exact center */
-.nav.open .burger::before {
-  top: 50% !important;
-  left: 50% !important;
-
-  transform: translate(-50%, -50%) rotate(45deg) !important;
-
-  background: #EC5800 !important;
-  box-shadow: none !important;
-}
-
-.nav.open .burger::after {
-  top: 50% !important;
-  left: 50% !important;
-
-  transform: translate(-50%, -50%) rotate(-45deg) !important;
-
-  background: #EC5800 !important;
-  opacity: 1 !important;
-}
-
-/* Open button surface */
-.nav.open .burger {
-  border-color: rgba(236, 88, 0, .85) !important;
-
-  background:
-    radial-gradient(
-      circle,
-      rgba(236, 88, 0, .16),
-      #010B13 72%
-    ) !important;
-
-  box-shadow:
-    0 0 0 4px rgba(236, 88, 0, .06),
-    0 0 24px rgba(236, 88, 0, .19),
-    inset 0 0 14px rgba(236, 88, 0, .07) !important;
-}
-
-/* Keep the X centered even on hover */
-.nav.open .burger:hover {
-  transform: scale(1.045) !important;
-}
-
-.nav.open .burger:hover::before,
-.nav.open .burger:hover::after {
-  background: #FFFFFF !important;
-}
-
-.burger:active {
-  transform: scale(.96) !important;
-}
-
-.burger:focus-visible {
-  outline: 2px solid #EC5800 !important;
-  outline-offset: 4px;
-}
-
-/* Mobile sizing */
-@media (max-width: 420px) {
+/* Desktop: burger must remain hidden */
+@media (min-width: 961px) {
   .burger {
-    flex-basis: 46px !important;
-    width: 46px !important;
-    height: 46px !important;
-    min-width: 46px !important;
-    min-height: 46px !important;
+    display: none !important;
+  }
+}
+
+/* Mobile & tablet */
+@media (max-width: 960px) {
+  .burger {
+    display: block !important;
+
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+
+    margin-left: auto !important;
+    margin-right: 0 !important;
+
+    transform: none !important;
+  }
+
+  /* Keep both strokes centered inside the circle */
+  .burger::before,
+  .burger::after {
+    left: 50% !important;
+    right: auto !important;
+    width: 19px !important;
+    transform: translateX(-50%) !important;
+  }
+
+  /* Preserve the centered close animation */
+  .nav.open .burger::before {
+    left: 50% !important;
+    transform: translate(-50%, -50%) rotate(45deg) !important;
+  }
+
+  .nav.open .burger::after {
+    left: 50% !important;
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
+    opacity: 1 !important;
+  }
+
+  /* Persian: mirror the header order naturally */
+  html[dir="rtl"] .nav__in {
+    direction: rtl;
   }
 }
 
 
-/* =========================================
-   AERVNYX — GLOBAL HORIZONTAL OVERFLOW FIX
-========================================= */
-
-/* Prevent the website from expanding beyond the viewport */
-html {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: clip;
-  overscroll-behavior-x: none;
+/* Persian mobile: move burger to the far left */
+@media (max-width: 960px) {
+  html[lang="fa"] .nav__in .burger {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
 }
 
-body {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  margin-inline: 0;
-  overflow-x: clip;
-  overscroll-behavior-x: none;
-}
 
-/* Keep all elements inside their available width */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
 
-/* Prevent media elements from expanding the page */
-img,
-video,
-canvas,
-svg,
-iframe {
-  max-width: 100%;
-}
+/* Center Connect Wallet inside mobile navigation */
+@media (max-width: 960px) {
+  .menu__cta #wallet-root {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
 
-/* Prevent common layout wrappers from exceeding viewport */
-.wrap,
-.container,
-section,
-main,
-header,
-footer {
-  max-width: 100%;
-}
+  .menu__cta #wallet-root > * {
+    margin-inline: auto !important;
+  }
 
-/* Fallback for browsers without overflow: clip */
-@supports not (overflow: clip) {
-  html,
-  body {
-    overflow-x: hidden;
+  .menu__cta .btn--wallet {
+    margin-inline: auto !important;
   }
 }
