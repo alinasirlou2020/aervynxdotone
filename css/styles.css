@@ -1225,16 +1225,558 @@ em{font-style:normal;color:var(--color-accent)}
 
 
 
-/* ---------- RESPONSIVE: mobile nav ---------- */
-@media (max-width:960px){
-  .burger{display:block}
-  .menu{position:fixed;inset:var(--nav-h) 0 auto;flex-direction:column;align-items:stretch;gap:24px;padding:24px var(--page-gutter) 32px;background:rgba(1,11,19,.97);border-bottom:1px solid var(--color-border);visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity var(--duration-normal),transform var(--duration-normal) var(--ease-premium),visibility 0s linear var(--duration-normal)}
-  .nav.open .menu{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-  .menu ul{flex-direction:column;gap:2px;margin:0}
-  .menu a.l{padding:12px 0;font-size:20px;color:var(--color-text)}
-  .menu__cta{flex-direction:column}
-  .menu__cta .btn{min-height:52px}
+
+/* =========================================================
+   AERVNYX — CINEMATIC MOBILE NAVIGATION
+   Obsidian glass / molten orange / engineered motion
+========================================================= */
+
+.menu-backdrop {
+  display: none;
 }
+
+@keyframes drawer-arrive {
+  0% {
+    opacity: 0;
+    transform: translateX(35px) scale(.985);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes nav-link-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes active-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(236,88,0,.45),
+                0 0 20px rgba(236,88,0,.12);
+  }
+  50% {
+    box-shadow: 0 0 13px rgba(236,88,0,.85),
+                0 0 32px rgba(236,88,0,.24);
+  }
+}
+
+@keyframes nav-light-sweep {
+  0%   { transform: translateY(140%); opacity: 0; }
+  18%  { opacity: 1; }
+  82%  { opacity: .8; }
+  100% { transform: translateY(-140%); opacity: 0; }
+}
+
+@keyframes drawer-glow {
+  0%, 100% { opacity: .35; transform: translateY(0); }
+  50%      { opacity: .75; transform: translateY(22px); }
+}
+
+@media (max-width: 960px) {
+
+  /* ---------- BURGER CONTROL ---------- */
+
+  .burger {
+    display: block;
+    position: relative;
+    z-index: 56;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    margin-left: auto;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 15px;
+    background: rgba(5,14,23,.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow:
+      0 5px 22px rgba(0,0,0,.28),
+      inset 0 1px 0 rgba(255,255,255,.06);
+    transition:
+      background .4s ease,
+      border-color .4s ease,
+      box-shadow .4s ease,
+      border-radius .4s ease;
+  }
+
+  .burger::before,
+  .burger::after {
+    left: 14px;
+    right: 14px;
+    height: 1.5px;
+    border-radius: 4px;
+    background: #fff;
+    transition:
+      transform .55s cubic-bezier(.22,1,.36,1),
+      top .55s cubic-bezier(.22,1,.36,1),
+      background .3s ease;
+  }
+
+  .burger::before { top: 18px; }
+  .burger::after  { top: 25px; }
+
+  .nav.open .burger {
+    background: rgba(236,88,0,.12);
+    border-color: rgba(236,88,0,.48);
+    box-shadow:
+      0 0 22px rgba(236,88,0,.15),
+      inset 0 0 18px rgba(236,88,0,.07);
+  }
+
+  .nav.open .burger::before {
+    transform: translateY(3.5px) rotate(45deg);
+  }
+
+  .nav.open .burger::after {
+    transform: translateY(-3.5px) rotate(-45deg);
+  }
+
+
+  /* ---------- CINEMATIC BACKDROP ---------- */
+
+  .menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 51;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background:
+      radial-gradient(
+        ellipse at 75% 20%,
+        rgba(236,88,0,.09),
+        transparent 42%
+      ),
+      rgba(0,5,11,.76);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity .55s ease,
+      visibility 0s linear .55s;
+  }
+
+  .nav.open .menu-backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+
+  /* ---------- GLASS SIDE DRAWER ---------- */
+
+  .menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 52;
+
+    width: min(88vw, 410px);
+    height: 100vh;
+    height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+
+    padding:
+      calc(var(--nav-h) + 48px)
+      30px
+      max(30px, env(safe-area-inset-bottom));
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    background:
+      radial-gradient(
+        ellipse at 100% 0%,
+        rgba(236,88,0,.15),
+        transparent 42%
+      ),
+      radial-gradient(
+        ellipse at 0% 85%,
+        rgba(0,150,255,.045),
+        transparent 38%
+      ),
+      linear-gradient(
+        155deg,
+        rgba(12,24,35,.985),
+        rgba(3,11,19,.99) 52%,
+        rgba(1,8,14,.995)
+      );
+
+    border-left: 1px solid rgba(236,88,0,.28);
+
+    box-shadow:
+      -30px 0 90px rgba(0,0,0,.55),
+      -1px 0 30px rgba(236,88,0,.045),
+      inset 1px 0 0 rgba(255,255,255,.045);
+
+    backdrop-filter: blur(30px) saturate(145%);
+    -webkit-backdrop-filter: blur(30px) saturate(145%);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(105%);
+    filter: blur(5px);
+
+    transition:
+      transform .75s cubic-bezier(.16,1,.3,1),
+      opacity .5s ease,
+      filter .65s ease,
+      visibility 0s linear .75s;
+  }
+
+  /* Subtle technical texture */
+  .menu::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .15;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 38px 38px;
+    mask-image: linear-gradient(to bottom, black, transparent 78%);
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 78%);
+  }
+
+  /* Ambient orange light */
+  .menu::after {
+    content: "";
+    position: absolute;
+    top: 12%;
+    right: -100px;
+    width: 210px;
+    height: 380px;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse,
+      rgba(236,88,0,.13),
+      transparent 68%
+    );
+    filter: blur(28px);
+    animation: drawer-glow 8s ease-in-out infinite;
+  }
+
+  .nav.open .menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+    filter: blur(0);
+    transition-delay: 0s;
+  }
+
+
+  /* ---------- NAVIGATION LINKS ---------- */
+
+  .menu ul {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    width: 100%;
+    margin: 0;
+  }
+
+  .menu ul li {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 11px;
+  }
+
+  .menu a.l {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    min-height: 62px;
+    width: 100%;
+    padding: 12px 22px 12px 28px;
+
+    color: rgba(230,237,243,.68);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .01em;
+
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+
+    transition:
+      color .35s ease,
+      background .45s ease,
+      border-color .45s ease,
+      transform .55s cubic-bezier(.22,1,.36,1),
+      box-shadow .45s ease,
+      padding .45s ease;
+  }
+
+  /* Remove the old childish underline */
+  .menu a.l::after {
+    content: none;
+    display: none;
+  }
+
+  /* Animated active indicator */
+  .menu a.l::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 17%;
+    bottom: 17%;
+    width: 3px;
+    border-radius: 0 5px 5px 0;
+
+    background: linear-gradient(
+      180deg,
+      #ffb17e,
+      #EC5800 48%,
+      #ff6a19
+    );
+
+    transform: scaleY(0);
+    transform-origin: center;
+    opacity: 0;
+
+    box-shadow:
+      0 0 10px rgba(236,88,0,.8),
+      0 0 25px rgba(236,88,0,.38);
+
+    transition:
+      transform .5s cubic-bezier(.22,1,.36,1),
+      opacity .35s ease;
+  }
+
+  /* Hover surface */
+  .menu a.l:hover {
+    color: #fff;
+    padding-left: 34px;
+    background:
+      linear-gradient(
+        100deg,
+        rgba(236,88,0,.095),
+        rgba(255,255,255,.025) 65%,
+        transparent
+      );
+    border-color: rgba(236,88,0,.16);
+    box-shadow: inset 0 0 24px rgba(236,88,0,.035);
+    transform: translateX(3px);
+  }
+
+  .menu a.l:hover::before {
+    opacity: .65;
+    transform: scaleY(.65);
+  }
+
+  /* Active section */
+  .menu a.l[aria-current="true"] {
+    color: #fff;
+    font-weight: 600;
+    padding-left: 34px;
+
+    background:
+      linear-gradient(
+        100deg,
+        rgba(236,88,0,.16),
+        rgba(236,88,0,.055) 48%,
+        rgba(255,255,255,.018)
+      );
+
+    border-color: rgba(236,88,0,.24);
+
+    box-shadow:
+      inset 0 0 24px rgba(236,88,0,.045),
+      0 5px 20px rgba(0,0,0,.12);
+  }
+
+  .menu a.l[aria-current="true"]::before {
+    opacity: 1;
+    transform: scaleY(1);
+    animation: active-pulse 3s ease-in-out infinite;
+  }
+
+  /* Fine light sweep across active item */
+  .menu a.l[aria-current="true"]::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: -70%;
+    left: 0;
+    width: 100%;
+    height: 45%;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgba(255,255,255,.055),
+      transparent
+    );
+    transform: translateY(140%);
+    animation: nav-light-sweep 3.8s ease-in-out infinite;
+  }
+
+
+  /* ---------- STAGGERED ENTRY ---------- */
+
+  .nav.open .menu li {
+    animation: nav-link-arrive .65s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  .nav.open .menu li:nth-child(1) { animation-delay: .10s; }
+  .nav.open .menu li:nth-child(2) { animation-delay: .16s; }
+  .nav.open .menu li:nth-child(3) { animation-delay: .22s; }
+  .nav.open .menu li:nth-child(4) { animation-delay: .28s; }
+  .nav.open .menu li:nth-child(5) { animation-delay: .34s; }
+  .nav.open .menu li:nth-child(6) { animation-delay: .40s; }
+  .nav.open .menu li:nth-child(7) { animation-delay: .46s; }
+
+
+  /* ---------- LANGUAGE / WALLET AREA ---------- */
+
+  .menu__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255,255,255,.09);
+    position: relative;
+  }
+
+  .menu__cta::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 64px;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      #EC5800,
+      rgba(236,88,0,0)
+    );
+    box-shadow: 0 0 12px rgba(236,88,0,.55);
+  }
+
+  .menu__cta > * {
+    width: 100%;
+  }
+
+  .menu__cta .btn,
+  .menu__cta .btn-lang {
+    min-height: 52px;
+    justify-content: center;
+  }
+
+  .menu__cta .btn--wallet {
+    box-shadow:
+      0 7px 28px rgba(236,88,0,.22),
+      inset 0 1px 0 rgba(255,255,255,.2);
+  }
+
+
+  /* ---------- RTL SUPPORT ---------- */
+
+  html[dir="rtl"] .menu {
+    right: auto;
+    left: 0;
+    border-left: 0;
+    border-right: 1px solid rgba(236,88,0,.28);
+
+    box-shadow:
+      30px 0 90px rgba(0,0,0,.55),
+      1px 0 30px rgba(236,88,0,.045),
+      inset -1px 0 0 rgba(255,255,255,.045);
+
+    transform: translateX(-105%);
+  }
+
+  html[dir="rtl"] .nav.open .menu {
+    transform: translateX(0);
+  }
+
+  html[dir="rtl"] .menu a.l {
+    padding-left: 22px;
+    padding-right: 28px;
+  }
+
+  html[dir="rtl"] .menu a.l::before {
+    left: auto;
+    right: 0;
+    border-radius: 5px 0 0 5px;
+  }
+
+  html[dir="rtl"] .menu a.l:hover,
+  html[dir="rtl"] .menu a.l[aria-current="true"] {
+    padding-left: 22px;
+    padding-right: 34px;
+  }
+
+  html[dir="rtl"] .menu__cta::before {
+    left: auto;
+    right: 0;
+  }
+}
+
+
+/* ---------- COMPACT PHONES ---------- */
+
+@media (max-width: 420px) {
+  .menu {
+    width: min(91vw, 370px);
+    padding-left: 23px;
+    padding-right: 23px;
+  }
+
+  .menu a.l {
+    min-height: 58px;
+    font-size: 15px;
+  }
+}
+
+
+/* ---------- REDUCED MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .nav.open .menu li,
+  .menu::after,
+  .menu a.l[aria-current="true"]::after,
+  .menu a.l[aria-current="true"]::before {
+    animation: none !important;
+  }
+}
+
+
 /* ---------- RESPONSIVE: mobile ---------- */
 @media (max-width:720px){
   .hero{align-items:flex-start;min-height:0;padding:calc(var(--nav-h) + 32px) 0 360px}
@@ -1671,3 +2213,151 @@ em{font-style:normal;color:var(--color-accent)}
   .mvp-btn:hover {
     box-shadow: 0 16px 42px rgba(236, 88, 0, 0.45) !important;
   }
+
+  
+/* =========================================
+   AERVNYX — SIGNATURE ORANGE MENU CONTROL
+========================================= */
+
+.burger {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  padding: 0;
+
+  border: 1px solid rgba(236, 88, 0, .32);
+  border-radius: 50% !important;
+
+  background:
+    radial-gradient(circle at 35% 25%,
+      rgba(236, 88, 0, .10),
+      transparent 68%),
+    #010B13;
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  box-shadow:
+    0 5px 22px rgba(0, 0, 0, .32),
+    inset 0 0 0 1px rgba(236, 88, 0, .045);
+
+  cursor: pointer;
+  transition:
+    background .4s ease,
+    border-color .4s ease,
+    box-shadow .45s ease,
+    transform .45s cubic-bezier(.22,1,.36,1);
+}
+
+/* Three white menu lines */
+.burger::before,
+.burger::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 1.6px;
+  border-radius: 10px;
+  background: #FFFFFF;
+
+  transition:
+    top .45s cubic-bezier(.22,1,.36,1),
+    transform .45s cubic-bezier(.22,1,.36,1),
+    background .35s ease,
+    box-shadow .35s ease;
+}
+
+.burger::before {
+  top: 16px;
+  box-shadow: 0 7px 0 #FFFFFF;
+}
+
+.burger::after {
+  top: 30px;
+}
+
+/* Hover */
+.burger:hover {
+  transform: scale(1.06);
+  border-color: rgba(236, 88, 0, .8);
+
+  background:
+    radial-gradient(circle,
+      rgba(236, 88, 0, .19),
+      #010B13 72%);
+
+  box-shadow:
+    0 0 0 4px rgba(236, 88, 0, .055),
+    0 0 24px rgba(236, 88, 0, .19),
+    inset 0 0 14px rgba(236, 88, 0, .08);
+}
+
+.burger:hover::before,
+.burger:hover::after {
+  background: #EC5800;
+}
+
+.burger:hover::before {
+  box-shadow: 0 7px 0 #EC5800;
+}
+
+.burger:active {
+  transform: scale(.94);
+}
+
+/* OPEN — perfectly centered close icon */
+.nav.open .burger {
+  border-color: rgba(236, 88, 0, .85);
+
+  background:
+    radial-gradient(circle,
+      rgba(236, 88, 0, .2),
+      #010B13 72%);
+
+  box-shadow:
+    0 0 0 4px rgba(236, 88, 0, .07),
+    0 0 26px rgba(236, 88, 0, .22),
+    inset 0 0 16px rgba(236, 88, 0, .09);
+}
+
+.nav.open .burger::before {
+  top: 23px;
+  transform: rotate(45deg);
+  background: #EC5800;
+  box-shadow: none;
+}
+
+.nav.open .burger::after {
+  top: 23px;
+  transform: rotate(-45deg);
+  background: #EC5800;
+}
+
+/* Close hover */
+.nav.open .burger:hover {
+  transform: rotate(90deg) scale(1.05);
+}
+
+.nav.open .burger:hover::before,
+.nav.open .burger:hover::after {
+  background: #FFFFFF;
+}
+
+/* Keyboard focus */
+.burger:focus-visible {
+  outline: 2px solid #EC5800;
+  outline-offset: 5px;
+}
+
+/* Compact phones */
+@media (max-width: 420px) {
+  .burger {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+}

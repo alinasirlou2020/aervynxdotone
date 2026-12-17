@@ -567,20 +567,155 @@ function loadAssets() {
 }
 
 /* ---------- NAVIGATION: sticky state, active link, mobile menu ---------- */
+
 function nav() {
-  const hd = $("#nav"), b = $("#burger"), menu = $("#menu");
-  new IntersectionObserver(([e]) => hd.classList.toggle("scrolled", !e.isIntersecting)).observe($("#top"));
-  const set = o => { hd.classList.toggle("open", o); b.setAttribute("aria-expanded", String(o)); document.body.classList.toggle("lock", o); };
-  b.addEventListener("click", () => { const o = !hd.classList.contains("open"); set(o); if (o) $("a", menu).focus({ preventScroll: true }); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && hd.classList.contains("open")) { set(false); b.focus(); } });
-  menu.addEventListener("click", e => { if (e.target.closest("a,button")) set(false); });
-  matchMedia("(min-width:961px)").addEventListener("change", e => e.matches && set(false));
+  const hd = $("#nav");
+  const b = $("#burger");
+  const menu = $("#menu");
+  const backdrop = $("#menu-backdrop");
+
+  if (!hd || !b || !menu) return;
+
+  const mobileMQ = matchMedia("(max-width: 960px)");
+
+  // Sticky navigation state
+  const topSection = $("#top");
+
+  if (topSection) {
+    new IntersectionObserver(([e]) => {
+      hd.classList.toggle("scrolled", !e.isIntersecting);
+    }).observe(topSection);
+  }
+
+  // Focusable elements inside the drawer
+  const getFocusable = () => [
+    ...menu.querySelectorAll(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  ].filter(el => !el.hasAttribute("hidden"));
+
+  // Open / close drawer
+  const set = (open, returnFocus = false) => {
+    const isMobile = mobileMQ.matches;
+
+    hd.classList.toggle("open", open);
+    b.setAttribute("aria-expanded", String(open));
+    b.setAttribute(
+      "aria-label",
+      open ? "Close navigation" : "Open navigation"
+    );
+
+    document.body.classList.toggle("lock", open && isMobile);
+
+    // Accessibility
+    menu.setAttribute("aria-hidden", String(isMobile && !open));
+    menu.inert = isMobile && !open;
+
+    if (backdrop) {
+      backdrop.setAttribute("aria-hidden", String(!open));
+    }
+
+    if (!open && returnFocus) {
+      b.focus({ preventScroll: true });
+    }
+  };
+
+  // Initial state
+  set(false);
+
+  // Burger button
+  b.addEventListener("click", () => {
+    const isOpen = !hd.classList.contains("open");
+
+    set(isOpen);
+
+    if (isOpen && mobileMQ.matches) {
+      requestAnimationFrame(() => {
+        const focusable = getFocusable();
+        if (focusable.length) {
+          focusable[0].focus({ preventScroll: true });
+        }
+      });
+    }
+  });
+
+  // Backdrop click closes drawer
+  if (backdrop) {
+    backdrop.addEventListener("click", () => {
+      set(false, true);
+    });
+  }
+
+  // Keyboard controls
+  document.addEventListener("keydown", e => {
+    if (!hd.classList.contains("open") || !mobileMQ.matches) return;
+
+    // Escape closes drawer
+    if (e.key === "Escape") {
+      e.preventDefault();
+      set(false, true);
+      return;
+    }
+
+    // Keep keyboard focus inside drawer
+    if (e.key === "Tab") {
+      const focusable = getFocusable();
+
+      if (!focusable.length) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // Close after selecting a menu link or button
+  menu.addEventListener("click", e => {
+    if (e.target.closest("a, button")) {
+      set(false);
+    }
+  });
+
+  // Close drawer when switching to desktop
+  mobileMQ.addEventListener("change", e => {
+    if (!e.matches) {
+      set(false);
+    } else {
+      set(false);
+    }
+  });
+
+  // Active navigation link while scrolling
   const links = $$("a.l", menu);
-  const so = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) links.forEach(a => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + e.target.id)));
-  }), { rootMargin: "-45% 0px -50% 0px" });
+
+  const so = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => {
+          a.setAttribute(
+            "aria-current",
+            String(a.getAttribute("href") === "#" + e.target.id)
+          );
+        });
+      }
+    });
+  }, {
+    rootMargin: "-45% 0px -50% 0px"
+  });
+
   $$("[data-nav]").forEach(s => so.observe(s));
 }
+
 
 /* ---------- SCROLL REVEALS: each element animates once ---------- */
 function reveals() {
