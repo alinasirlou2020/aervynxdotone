@@ -2452,3 +2452,66 @@ em{font-style:normal;color:var(--color-accent)}
     margin-inline: auto !important;
   }
 }
+
+
+/* =========================================
+   AERVNYX — GLOBAL MOBILE NAVIGATION
+   Applies to product pages, marketplace,
+   whitepaper and pitch deck headers.
+========================================= */
+
+@media (max-width: 960px) {
+
+  /* Keep the mobile header visible and structured */
+  .nav .nav__in {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    min-height: 76px;
+    width: 100%;
+  }
+
+  /* Show the menu button on every mobile page */
+  .nav .nav__in > .burger {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+
+    position: relative !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    height: 48px !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    z-index: 1002 !important;
+  }
+
+  /* Keep the menu button on the far left in Persian */
+  html[dir="rtl"] .nav .nav__in > .burger {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
+
+  /* Keep the menu icon centered */
+  .nav .nav__in > .burger::before,
+  .nav .nav__in > .burger::after {
+    left: 50% !important;
+    right: auto !important;
+    width: 19px !important;
+    transform: translateX(-50%) !important;
+  }
+
+  /* Keep the navigation drawer above page content */
+  .nav .menu {
+    z-index: 1001;
+  }
+}
+
+/* Never show the burger on desktop */
+@media (min-width: 961px) {
+  .nav .nav__in > .burger {
+    display: none !important;
+  }
+}
